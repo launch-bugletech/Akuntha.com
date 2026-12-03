@@ -154,6 +154,17 @@ body.device-preview-open{overflow:hidden}
 @media(max-width:850px){.hero-grid{display:block;min-height:0}.hero-crumb{position:relative;padding-top:18px}.hero-inner{display:block;min-height:0;padding-top:0;padding-bottom:310px}.hero-copy{padding:24px 0 18px;width:100%;max-width:690px}.hero-photo{position:absolute;inset:0;height:100%;min-height:0}.hero-photo img,.hero-photo .hero-video,.hero-photo .hero-motion{object-position:78% bottom}.hero-photo:before,.hero-video-mode .hero-photo:before{background:linear-gradient(180deg,#f6f5f1 0%,#f6f5f1fb 35%,#f6f5f1ed 53%,#f6f5f130 72%,transparent 88%);mask-image:linear-gradient(180deg,#000 0%,#000 50%,transparent 82%)}.hero-photo:after{inset:70% 0 0;mask-image:none}.hero-photo .photo-meta{max-width:none;left:20px;right:20px;bottom:19px}.footer .wrap.footer-top{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.hero-inner{padding-bottom:245px}.hero-copy{padding:16px 0 18px}.hero-crumb{padding-top:14px}.hero-photo .photo-meta{left:16px;right:16px;bottom:16px}.service-fields{grid-template-columns:1fr}.enquiry-form{grid-template-columns:1fr;padding:20px}.service-details{padding:12px}.footer .wrap.footer-top{grid-template-columns:1fr;gap:28px}.footer{padding-bottom:88px}.footer .wrap.footer-bottom{align-items:flex-start;flex-direction:column}.preview-tools{right:10px;bottom:68px;width:min(250px,calc(100% - 20px))}.device-overlay{padding:8px 4px 72px}.device-overlay iframe{height:calc(100dvh - 145px)}}
 @media(prefers-reduced-motion:reduce){.hero-photo img{animation:none}}
+
+/* Keep text contrast independent of copy height and leave room for preview controls. */
+@media(max-width:850px){
+ .hero-photo:before,.hero-video-mode .hero-photo:before{background:linear-gradient(180deg,#f6f5f1 0%,#f6f5f1 20%,#f6f5f1fa calc(100% - 310px),#f6f5f1b5 calc(100% - 245px),transparent calc(100% - 20px));mask-image:linear-gradient(180deg,#000 0%,#000 calc(100% - 310px),#000b calc(100% - 220px),transparent calc(100% - 35px))}
+}
+@media(max-width:520px){
+ .hero-photo:before,.hero-video-mode .hero-photo:before{background:linear-gradient(180deg,#f6f5f1 0%,#f6f5f1 20%,#f6f5f1fa calc(100% - 245px),#f6f5f1b5 calc(100% - 195px),transparent calc(100% - 15px));mask-image:linear-gradient(180deg,#000 0%,#000 calc(100% - 245px),#000b calc(100% - 175px),transparent calc(100% - 25px))}
+}
+@media(min-width:1101px){body.device-preview-open .device-overlay{padding-right:300px}.device-overlay iframe{max-width:100%}}
+@media(max-width:1100px){body.device-preview-open .preview-tools{top:9px;bottom:auto;right:10px;width:min(265px,calc(100% - 20px))}body.device-preview-open .device-overlay{padding-top:68px}.device-overlay iframe{height:calc(100dvh - 145px)}}
+@media(max-width:520px){body.device-preview-open .device-overlay{padding-top:68px;padding-bottom:12px}.device-overlay iframe{height:calc(100dvh - 145px)}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","name":"Transformer Mounting and Installation","serviceType":"Transformer mounting and installation services","provider":{"@type":"Organization","name":"Akuntha Projects Private Limited","url":"https://akuntha.com/"},"areaServed":{"@type":"Country","name":"India"},"description":"Akuntha Projects provides transformer mounting and installation services across India for industrial facilities, substations and solar power projects. We coordinate site readiness, unloading, lifting, positioning and alignment, with earthing, electrical connections, testing and commissioning support as agreed."}</script>
 </head><body>
@@ -302,7 +313,7 @@ const serviceSelect=$('#project-type'),fields=$('#service-fields'),serviceHint=$
 let selectedService='',savedFields={};
 function renderFields(){
  if(!serviceSelect||!fields)return;
- if(selectedService)savedFields[selectedService]=Object.fromEntries($('[data-detail]',fields).map(el=>[el.name,el.value]));
+ if(selectedService)savedFields[selectedService]=Object.fromEntries($$('[data-detail]',fields).map(el=>[el.name,el.value]));
  selectedService=serviceSelect.value;fields.replaceChildren();
  const spec=serviceProfiles[selectedService]||[];
  if(serviceHint)serviceHint.textContent=spec.length?'Fill in the technical details you know; all fields below are optional.':'Choose a service to show relevant project details.';
@@ -318,7 +329,7 @@ function renderFields(){
 }
 if(serviceSelect){serviceSelect.addEventListener('change',renderFields);renderFields();}
 function chooseService(id){if(serviceSelect&&serviceProfiles[id]){serviceSelect.value=id;renderFields();}}
-$('[data-service]').forEach(a=>a.addEventListener('click',()=>chooseService(a.dataset.service)));
+$$('[data-service]').forEach(a=>a.addEventListener('click',()=>chooseService(a.dataset.service)));
 const year=$('#footer-year');if(year)year.textContent=new Date().getFullYear();
 const phone=$('#enquiry-phone'),email=$('#enquiry-email');
 function clearContactError(){if(phone)phone.setCustomValidity('');}
@@ -401,7 +412,7 @@ window.addEventListener('message',event=>{if(isFrame&&event.source===window.pare
 function syncFrame(){if(device!=='desktop'&&deviceFrame?.contentWindow)deviceFrame.contentWindow.postMessage({type:'akuntha-preview',mode:heroMode,videoUrl:localVideoUrl},'*');}
 function switchDevice(next){
  device=next;
- $('[data-device]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.device===device)));
+ $$('[data-device]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.device===device)));
  if(!overlay||!deviceFrame)return;
  if(next==='desktop'){
   overlay.hidden=true;document.body.classList.remove('device-preview-open');deviceFrame.removeAttribute('srcdoc');if(status)status.textContent='Actual browser width';returnFocus?.focus();return;
@@ -411,12 +422,13 @@ function switchDevice(next){
  if(deviceLabel)deviceLabel.textContent=(next==='tablet'?'Tablet':'Mobile')+' · '+width+' px target';
  deviceFrame.onload=()=>{syncFrame();if(status)status.textContent='Preview viewport: '+Math.round(deviceFrame.getBoundingClientRect().width)+' px';};
  if(!deviceFrame.hasAttribute('srcdoc'))deviceFrame.srcdoc=originalDoc;else syncFrame();
+ if(matchMedia('(max-width:1100px)').matches){const options=$('#preview-options'),toggle=$('#preview-collapse');if(options&&toggle){options.hidden=true;toggle.textContent='+';toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Expand preview tools');}}
  if(status)status.textContent='Preview viewport: '+Math.round(deviceFrame.getBoundingClientRect().width)+' px';
  $('#close-device')?.focus();
 }
-$('[data-device]').forEach(b=>b.addEventListener('click',()=>switchDevice(b.dataset.device)));
-$('[data-hero-mode]').forEach(b=>b.addEventListener('click',()=>{
- applyHero(b.dataset.heroMode,localVideoUrl);$('[data-hero-mode]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.heroMode===heroMode)));
+$$('[data-device]').forEach(b=>b.addEventListener('click',()=>switchDevice(b.dataset.device)));
+$$('[data-hero-mode]').forEach(b=>b.addEventListener('click',()=>{
+ applyHero(b.dataset.heroMode,localVideoUrl);$$('[data-hero-mode]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.heroMode===heroMode)));
  const file=$('#preview-file');if(file)file.hidden=heroMode!=='video';syncFrame();
 }));
 $('#video-file')?.addEventListener('change',e=>{const file=e.target.files?.[0];if(!file)return;if(localVideoUrl)URL.revokeObjectURL(localVideoUrl);localVideoUrl=URL.createObjectURL(file);applyHero('video',localVideoUrl);syncFrame();});
@@ -431,7 +443,7 @@ if(form)form.addEventListener('submit',e=>{
  e.preventDefault();
  if(phone&&!phone.value.trim()&&!email?.value.trim()){phone.setCustomValidity('Please provide a phone number or email address.');phone.reportValidity();return;}
  clearContactError();if(!form.reportValidity())return;
- const f=new FormData(form),details=$('[data-detail]',fields).filter(el=>el.value.trim()).map(el=>el.dataset.detail+': '+el.value.trim());
+ const f=new FormData(form),details=$$('[data-detail]',fields).filter(el=>el.value.trim()).map(el=>el.dataset.detail+': '+el.value.trim());
  const serviceName=serviceSelect?.selectedOptions[0]?.textContent||'Not specified';
  const text=['Akuntha project enquiry','Name/company: '+(f.get('name')||''),'Phone: '+(f.get('phone')||'Not provided'),'Email: '+(f.get('email')||'Not provided'),'Location: '+(f.get('location')||''),'Project type: '+serviceName,...(f.get('situation')?['Project situation: '+f.get('situation')]:[]),...details,'Scope: '+(f.get('scope')||'Not specified')].join('\n');
  const url='https://wa.me/919426402423?text='+encodeURIComponent(text);
